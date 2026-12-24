@@ -25,38 +25,44 @@ class Partie:
             # Projet standard : Astéroïde
             while self.budget >= 14 and self.temperature < 6:
                 self.budget -= 14
-                self.temperature += 2
-                self.nt += 1
-                print(f"Température : {self.temperature}°C, {self.budget} M, {self.nt} NT")
+                self.augmenter_parametre("temperature", 1)
 
                 # Bonus océan à 0°C
                 if self.temperature == 0:
-                    self.ocean += 1
-                    self.nt += 1
-                    print(f"0°C => Océans : {self.ocean}, {self.budget} M, {self.nt} NT")
+                    print("0°C =>", end=" ")
+                    self.augmenter_parametre("ocean", 1)
 
             # Projet standard : Aquifère
             while self.budget >= 18 and self.ocean < 9:
                 self.budget -= 18
-                self.ocean += 1
-                self.nt += 1
-                print(f"Océans : {self.ocean}, {self.budget} M, {self.nt} self.nt")
+                self.augmenter_parametre("ocean", 1)
 
             # Projet standard : Forêt
             while self.budget >= 23 and self.oxygene < 14:
                 self.budget -= 23
-                self.oxygene += 1
-                self.nt += 1
-                print(f"Oxygène : {self.oxygene}%, {self.budget} M, {self.nt} NT")
+                self.augmenter_parametre("foret", 1)
 
                 # Bonus température à 7% d'oxygène
                 if self.oxygene == 7:
-                    self.temperature += 2
-                    self.nt += 1
-                    print(f"7% O2 => Température : {self.temperature}°C, {self.budget} M, {self.nt} NT")
+                    print("7% O2 =>", end=" ")
+                    self.augmenter_parametre("temperature", 1)
 
             # Phase de production
             self.budget += self.nt
 
         # Bilan de la partie
         print(f"\nBilan de la partie : {self.nt} NT, {self.temperature}°C, {self.ocean} océans, {self.oxygene}% O2")
+
+    def augmenter_parametre(self, parametre: str, nb_crans: int):
+        """Augmentation d'un des trois paramètres"""
+        for _ in range(nb_crans):
+            if parametre == "temperature":
+                self.temperature += 2
+                print(f"Température : {self.temperature}°C, {self.budget} M, {self.nt} NT")
+            elif parametre == "ocean":
+                self.ocean += 1
+                print(f"Océans : {self.ocean}, {self.budget} M, {self.nt} self.nt")
+            elif parametre == "foret":
+                self.oxygene += 1
+                print(f"Oxygène : {self.oxygene}%, {self.budget} M, {self.nt} NT")
+            self.nt += 1
