@@ -6,9 +6,24 @@ class Partie:
     def __init__(self):
         """Initialisation de la classe Partie"""
 
-        # Budget et NT de départ
-        self.budget = 195
+        # Ressources et production
         self.nt = 14
+        self.ressources = {
+            "argent": 195,
+            "acier": 0,
+            "titane": 0,
+            "plante": 0,
+            "energie": 0,
+            "chaleur": 0,
+        }
+        self.production = {
+            "argent": 0,
+            "acier": 0,
+            "titane": 0,
+            "plante": 0,
+            "energie": 0,
+            "chaleur": 0,
+        }
 
         # Paramètres initiaux de Mars
         self.temperature = -30
@@ -20,11 +35,21 @@ class Partie:
 
         # Boucle de jeu sur les 14 générations
         for i in range(14):
-            print(f"\nGénération {i+1} : {self.budget} M, {self.nt} NT")
+            print(f"\nGénération {i+1} : {self.ressources["argent"]} M, {self.nt} NT")
+
+            # Conversion de plantes en forêt
+            while self.ressources["plante"] >= 8 and self.oxygene < 14:
+                self.ressources["plante"] -= 8
+                self.augmenter_parametre("oxygene", 1)
+
+            # Conversion de chaleur en température
+            while self.ressources["chaleur"] >= 8 and self.temperature < 6:
+                self.ressources["chaleur"] -= 8
+                self.augmenter_parametre("temperature", 1)
 
             # Projet standard : Astéroïde
-            while self.budget >= 14 and self.temperature < 6:
-                self.budget -= 14
+            while self.ressources["argent"] >= 14 and self.temperature < 6:
+                self.ressources["argent"] -= 14
                 self.augmenter_parametre("temperature", 1)
 
                 # Bonus océan à 0°C
@@ -33,13 +58,13 @@ class Partie:
                     self.augmenter_parametre("ocean", 1)
 
             # Projet standard : Aquifère
-            while self.budget >= 18 and self.ocean < 9:
-                self.budget -= 18
+            while self.ressources["argent"] >= 18 and self.ocean < 9:
+                self.ressources["argent"] -= 18
                 self.augmenter_parametre("ocean", 1)
 
             # Projet standard : Forêt
-            while self.budget >= 23 and self.oxygene < 14:
-                self.budget -= 23
+            while self.ressources["argent"] >= 23 and self.oxygene < 14:
+                self.ressources["argent"] -= 23
                 self.augmenter_parametre("foret", 1)
 
                 # Bonus température à 7% d'oxygène
@@ -48,7 +73,11 @@ class Partie:
                     self.augmenter_parametre("temperature", 1)
 
             # Phase de production
-            self.budget += self.nt
+            self.ressources["argent"] += self.nt
+            self.ressources["chaleur"] += self.ressources["energie"]
+            self.ressources["energie"] = 0
+            for ressource in self.ressources:
+                self.ressources[ressource] += self.production[ressource]
 
         # Bilan de la partie
         print(f"\nBilan de la partie : {self.nt} NT, {self.temperature}°C, {self.ocean} océans, {self.oxygene}% O2")
@@ -58,11 +87,11 @@ class Partie:
         for _ in range(nb_crans):
             if parametre == "temperature":
                 self.temperature += 2
-                print(f"Température : {self.temperature}°C, {self.budget} M, {self.nt} NT")
+                print(f"Température : {self.temperature}°C, {self.ressources["argent"]} M, {self.nt} NT")
             elif parametre == "ocean":
                 self.ocean += 1
-                print(f"Océans : {self.ocean}, {self.budget} M, {self.nt} self.nt")
+                print(f"Océans : {self.ocean}, {self.ressources["argent"]} M, {self.nt} self.nt")
             elif parametre == "foret":
                 self.oxygene += 1
-                print(f"Oxygène : {self.oxygene}%, {self.budget} M, {self.nt} NT")
+                print(f"Oxygène : {self.oxygene}%, {self.ressources["argent"]} M, {self.nt} NT")
             self.nt += 1
