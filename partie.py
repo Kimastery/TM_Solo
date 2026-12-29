@@ -95,6 +95,8 @@ class Partie:
     def augmenter_temperature(self, nb_crans: int):
         """Augmentation de la température"""
         for _ in range(nb_crans):
+            if self.temperature >= 8:
+                return
             self.temperature += 2
             self.nt += 1
             print(f"Température : {self.temperature}°C, {self.ressources["argent"]} M, {self.nt} NT")
