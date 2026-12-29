@@ -26,7 +26,7 @@ class Partie:
         # Ressources et production
         self.nt = 14
         self.ressources = {
-            "argent": 131,
+            "argent": 118,
             "acier": 0,
             "titane": 0,
             "plante": 0,
@@ -57,33 +57,9 @@ class Partie:
         for i in range(14):
             print(f"\nGénération {i+1} : {self.ressources["argent"]} M, {self.nt} NT")
 
-            # Conversion de plantes en forêt
-            while self.ressources["plante"] >= 8 and self.oxygene < 14:
-                self.ressources["plante"] -= 8
-                coordonnees = self.cases_forets.pop(0)
-                self.placer_tuile("foret", coordonnees)
-
-            # Conversion de chaleur en température
-            while self.ressources["chaleur"] >= 8 and self.temperature < (8 if self.oxygene >= 8 else 6):
-                self.ressources["chaleur"] -= 8
-                self.augmenter_temperature(1)
-
-            # Projet standard : Astéroïde
-            while self.ressources["argent"] >= 14 and self.temperature < (8 if self.oxygene >= 8 else 6):
-                self.ressources["argent"] -= 14
-                self.augmenter_temperature(1)
-
-            # Projet standard : Aquifère
-            while self.ressources["argent"] >= 18 and self.cases_oceans != []:
-                self.ressources["argent"] -= 18
-                coordonnees = self.cases_oceans.pop(0)
-                self.placer_tuile("ocean", coordonnees)
-
-            # Projet standard : Forêt
-            while self.ressources["argent"] >= 23 and self.oxygene < 14:
-                self.ressources["argent"] -= 23
-                coordonnees = self.cases_forets.pop(0)
-                self.placer_tuile("foret", coordonnees)
+            # Phase d'action
+            while self.jouer_action():
+                pass
 
             # Phase de production
             self.ressources["argent"] += self.nt
@@ -94,7 +70,7 @@ class Partie:
 
         # Dernière conversion de plantes
         print(f"\nDernières forêts : {self.ressources["argent"]} M, {self.nt} NT")
-        while self.ressources["plante"] >= 8:
+        while self.ressources["plante"] >= 8 and self.cases_forets != []:
             self.ressources["plante"] -= 8
             coordonnees = self.cases_forets.pop(0)
             self.placer_tuile("foret", coordonnees, hausse_oxygene=False)
@@ -104,6 +80,41 @@ class Partie:
         partie_gagnee = self.temperature == 8 and self.oxygene == 14 and self.oceans == 9
         print(f"\nBilan de la partie : {self.nt} NT, {self.temperature}°C, {9 - len(self.cases_oceans)} océans, {self.oxygene}% O2")
         print(f"Score final : {score_final}, partie gagnée : {partie_gagnee}")
+
+    def jouer_action(self) -> bool:
+        """Réalisation de la première action possible par ordre de priorité, renvoie False si aucune ne l'est"""
+
+        # Dernier cran de température réservé au bonus à 8% d'oxygène
+        temperature_max = 8 if self.oxygene >= 8 else 6
+
+        # Conversion de plantes en forêt
+        if self.ressources["plante"] >= 8 and self.oxygene < 14:
+            self.ressources["plante"] -= 8
+            self.placer_tuile("foret", self.cases_forets.pop(0))
+
+        # Conversion de chaleur en température
+        elif self.ressources["chaleur"] >= 8 and self.temperature < temperature_max:
+            self.ressources["chaleur"] -= 8
+            self.augmenter_temperature(1)
+
+        # Projet standard : Astéroïde
+        elif self.ressources["argent"] >= 14 and self.temperature < temperature_max:
+            self.ressources["argent"] -= 14
+            self.augmenter_temperature(1)
+
+        # Projet standard : Aquifère
+        elif self.ressources["argent"] >= 18 and self.cases_oceans != []:
+            self.ressources["argent"] -= 18
+            self.placer_tuile("ocean", self.cases_oceans.pop(0))
+
+        # Projet standard : Forêt
+        elif self.ressources["argent"] >= 23 and self.oxygene < 14:
+            self.ressources["argent"] -= 23
+            self.placer_tuile("foret", self.cases_forets.pop(0))
+
+        else:
+            return False
+        return True
 
     def augmenter_temperature(self, nb_crans: int):
         """Augmentation de la température"""
