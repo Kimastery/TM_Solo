@@ -15,7 +15,8 @@ class Partie:
         ]
         self.cases_forets = [
             (3, 5), (3, 7), (3, 9), (3, 11), (4, 12), (4, 14), (4, 16),
-            (2, 12), (2, 14), (1, 11), (1, 9), (3, 3), (4, 2), (5, 3)
+            (2, 12), (2, 14), (1, 11), (1, 9), (3, 3), (4, 2), (5, 3),
+            (5, 5), (5, 7), (5, 9), (4, 0),
         ]
 
         # Plateau
@@ -46,6 +47,8 @@ class Partie:
         # Paramètres initiaux de Mars
         self.temperature = -30
         self.oxygene = 0
+        self.forets = 0
+        self.oceans = 0
 
     def jouer(self):
         """Déroulement de la partie"""
@@ -89,8 +92,18 @@ class Partie:
             for ressource in self.ressources:
                 self.ressources[ressource] += self.production[ressource]
 
-        # Bilan de la partie
+        # Dernière conversion de plantes
+        print(f"\nDernières forêts : {self.ressources["argent"]} M, {self.nt} NT")
+        while self.ressources["plante"] >= 8:
+            self.ressources["plante"] -= 8
+            coordonnees = self.cases_forets.pop(0)
+            self.placer_tuile("foret", coordonnees, hausse_oxygene=False)
+
+        # Calcul du score final et bilan de la partie
+        score_final = self.nt + self.forets
+        partie_gagnee = self.temperature == 8 and self.oxygene == 14 and self.oceans == 9
         print(f"\nBilan de la partie : {self.nt} NT, {self.temperature}°C, {9 - len(self.cases_oceans)} océans, {self.oxygene}% O2")
+        print(f"Score final : {score_final}, partie gagnée : {partie_gagnee}")
 
     def augmenter_temperature(self, nb_crans: int):
         """Augmentation de la température"""
@@ -111,7 +124,7 @@ class Partie:
                 coordonnees = self.cases_oceans.pop(0)
                 self.placer_tuile("ocean", coordonnees)
 
-    def placer_tuile(self, type_tuile: str, coordonnees: tuple[int, int]):
+    def placer_tuile(self, type_tuile: str, coordonnees: tuple[int, int], hausse_oxygene: bool = True):
         """Placement d'une tuile sur le plateau"""
 
         i_tuile, j_tuile = coordonnees
@@ -135,15 +148,21 @@ class Partie:
 
         # Bonus de nt et affichages
         if type_tuile == "ocean":
+            self.oceans += 1
             self.nt += 1
             print(f"Océans : {9 - len(self.cases_oceans)}, {self.ressources["argent"]} M, {self.nt} NT")
         elif type_tuile == "foret":
-            if self.oxygene < 14:
+            self.forets += 1
+
+            # Placement d'une forêt avant 14% d'oxygène atteint
+            if hausse_oxygene and self.oxygene < 14:
                 self.oxygene += 1
                 self.nt += 1
-            print(f"Oxygène : {self.oxygene}%, {self.ressources["argent"]} M, {self.nt} NT")
+                print(f"Oxygène : {self.oxygene}%, {self.ressources["argent"]} M, {self.nt} NT")
 
-            # Bonus température à 8% d'oxygène
-            if self.oxygene == 8:
-                print("8% O2 =>", end=" ")
-                self.augmenter_temperature(1)
+                # Bonus température à 8% d'oxygène
+                if self.oxygene == 8:
+                    print("8% O2 =>", end=" ")
+                    self.augmenter_temperature(1)
+            else: # Placement de forêt après 14% d'oxygène atteint
+                print(f"Forêts : {self.forets}, {self.ressources["argent"]} M, {self.nt} NT")
