@@ -61,12 +61,12 @@ class Partie:
                 self.placer_tuile("foret", coordonnees)
 
             # Conversion de chaleur en température
-            while self.ressources["chaleur"] >= 8 and self.temperature < 6:
+            while self.ressources["chaleur"] >= 8 and self.temperature < (8 if self.oxygene >= 8 else 6):
                 self.ressources["chaleur"] -= 8
                 self.augmenter_temperature(1)
 
             # Projet standard : Astéroïde
-            while self.ressources["argent"] >= 14 and self.temperature < 6:
+            while self.ressources["argent"] >= 14 and self.temperature < (8 if self.oxygene >= 8 else 6):
                 self.ressources["argent"] -= 14
                 self.augmenter_temperature(1)
 
