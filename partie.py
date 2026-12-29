@@ -70,30 +70,10 @@ class Partie:
                 self.ressources["chaleur"] -= 8
                 self.augmenter_temperature(1)
 
-                # Bonus production de chaleur à -24°C et -20°C
-                if self.temperature in (-24, -20):
-                    self.production["chaleur"] += 1
-
-                # Bonus océan à 0°C
-                if self.temperature == 0:
-                    print("0°C =>", end=" ")
-                    coordonnees = self.cases_oceans.pop(0)
-                    self.placer_tuile("ocean", coordonnees)
-
             # Projet standard : Astéroïde
             while self.ressources["argent"] >= 14 and self.temperature < 6:
                 self.ressources["argent"] -= 14
                 self.augmenter_temperature(1)
-
-                # Bonus production de chaleur à -24°C et -20°C
-                if self.temperature in (-24, -20):
-                    self.production["chaleur"] += 1
-
-                # Bonus océan à 0°C
-                if self.temperature == 0:
-                    print("0°C =>", end=" ")
-                    coordonnees = self.cases_oceans.pop(0)
-                    self.placer_tuile("ocean", coordonnees)
 
             # Projet standard : Aquifère
             while self.ressources["argent"] >= 18 and self.cases_oceans != []:
@@ -128,6 +108,16 @@ class Partie:
             self.temperature += 2
             self.nt += 1
             print(f"Température : {self.temperature}°C, {self.ressources["argent"]} M, {self.nt} NT")
+
+            # Bonus production de chaleur à -24°C et -20°C
+            if self.temperature in (-24, -20):
+                self.production["chaleur"] += 1
+
+            # Bonus océan à 0°C
+            if self.temperature == 0 and self.cases_oceans != []:
+                print("0°C =>", end=" ")
+                coordonnees = self.cases_oceans.pop(0)
+                self.placer_tuile("ocean", coordonnees)
 
     def placer_tuile(self, type_tuile: str, coordonnees: tuple[int, int]):
         """Placement d'une tuile sur le plateau"""
