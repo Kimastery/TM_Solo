@@ -19,7 +19,7 @@ class Partie:
         # Ressources et production
         self.nt = 14
         self.ressources = {
-            "argent": 182,
+            "argent": 183,
             "acier": 0,
             "titane": 0,
             "plante": 0,
@@ -53,15 +53,33 @@ class Partie:
                 self.ressources["plante"] -= 8
                 self.augmenter_parametre("oxygene", 1)
 
+                # Bonus température à 8% d'oxygène
+                if self.oxygene == 8:
+                    print("8% O2 =>", end=" ")
+                    self.augmenter_parametre("temperature", 1)
+
             # Conversion de chaleur en température
             while self.ressources["chaleur"] >= 8 and self.temperature < 6:
                 self.ressources["chaleur"] -= 8
                 self.augmenter_parametre("temperature", 1)
 
+                # Bonus production de chaleur à -24°C et -20°C
+                if self.temperature in (-24, -20):
+                    self.production["chaleur"] += 1
+
+                # Bonus océan à 0°C
+                if self.temperature == 0:
+                    print("0°C =>", end=" ")
+                    self.augmenter_parametre("ocean", 1)
+
             # Projet standard : Astéroïde
             while self.ressources["argent"] >= 14 and self.temperature < 6:
                 self.ressources["argent"] -= 14
                 self.augmenter_parametre("temperature", 1)
+
+                # Bonus production de chaleur à -24°C et -20°C
+                if self.temperature in (-24, -20):
+                    self.production["chaleur"] += 1
 
                 # Bonus océan à 0°C
                 if self.temperature == 0:
