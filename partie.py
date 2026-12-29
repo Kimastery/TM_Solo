@@ -120,7 +120,7 @@ class Partie:
             elif parametre == "ocean":
                 coordonnees = self.cases_oceans.pop(0)
                 self.placer_tuile("OCEAN", coordonnees)
-                print(f"Océans : {9 - len(self.cases_oceans)}, {self.ressources["argent"]} M, {self.nt} self.nt")
+                print(f"Océans : {9 - len(self.cases_oceans)}, {self.ressources["argent"]} M, {self.nt} NT")
             elif parametre == "foret":
                 self.oxygene += 1
                 print(f"Oxygène : {self.oxygene}%, {self.ressources["argent"]} M, {self.nt} NT")
