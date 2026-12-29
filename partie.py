@@ -96,9 +96,9 @@ class Partie:
                 self.ressources["argent"] -= 23
                 self.augmenter_parametre("foret", 1)
 
-                # Bonus température à 7% d'oxygène
-                if self.oxygene == 7:
-                    print("7% O2 =>", end=" ")
+                # Bonus température à 8% d'oxygène
+                if self.oxygene == 8:
+                    print("8% O2 =>", end=" ")
                     self.augmenter_parametre("temperature", 1)
 
             # Phase de production
