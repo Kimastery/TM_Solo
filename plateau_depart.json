@@ -1,0 +1,11 @@
+[
+    [null, null, null, null, "2 acier", null, "2 acier", null, "", null, "1 carte", null, "", null, null, null, null],
+    [null, null, null, "", null, "1 acier", null, "", null, "", null, "", null, "2 carte", null, null, null],
+    [null, null, "1 carte", null, "", null, "", null, "", null, "", null, "", null, "1 acier", null, null],
+    [null, "1 plante, 1 titane", null, "1 plante", null, "1 plante", null, "1 plante", null, "2 plante", null, "1 plante", null, "1 plante", null, "2 plante", null],
+    ["2 plante", null, "2 plante", null, "2 plante", null, "2 plante", null, "2 plante", null, "2 plante", null, "2 plante", null, "2 plante", null, "2 plante"],
+    [null, "1 plante", null, "2 plante", null, "1 plante", null, "1 plante", null, "1 plante", null, "1 plante", null, "1 plante", null, "1 plante", null],
+    [null, null, "", null, "", null, "", null, "", null, "", null, "1 plante", null, "", null, null],
+    [null, null, null, "2 acier", null, "", null, "1 carte", null, "1 carte", null, "", null, "1 titane", null, null, null],
+    [null, null, null, null, "1 acier", null, "2 acier", null, "", null, "", null, "2 titane", null, null, null, null]
+]
