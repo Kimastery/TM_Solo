@@ -60,11 +60,6 @@ class Partie:
                 coordonnees = self.cases_forets.pop(0)
                 self.placer_tuile("foret", coordonnees)
 
-                # Bonus température à 8% d'oxygène
-                if self.oxygene == 8:
-                    print("8% O2 =>", end=" ")
-                    self.augmenter_temperature(1)
-
             # Conversion de chaleur en température
             while self.ressources["chaleur"] >= 8 and self.temperature < 6:
                 self.ressources["chaleur"] -= 8
@@ -86,11 +81,6 @@ class Partie:
                 self.ressources["argent"] -= 23
                 coordonnees = self.cases_forets.pop(0)
                 self.placer_tuile("foret", coordonnees)
-
-                # Bonus température à 8% d'oxygène
-                if self.oxygene == 8:
-                    print("8% O2 =>", end=" ")
-                    self.augmenter_temperature(1)
 
             # Phase de production
             self.ressources["argent"] += self.nt
@@ -141,7 +131,7 @@ class Partie:
             if 0 <= i_adjacent < 9 and 0 <= j_adjacent < 17 and self.plateau[i_adjacent][j_adjacent] == "ocean":
                 self.ressources["argent"] += 2
 
-        # Augmentation de paramètre
+        # Bonus de nt et affichages
         if type_tuile == "ocean":
             self.nt += 1
             print(f"Océans : {9 - len(self.cases_oceans)}, {self.ressources["argent"]} M, {self.nt} NT")
@@ -150,3 +140,8 @@ class Partie:
                 self.oxygene += 1
                 self.nt += 1
             print(f"Oxygène : {self.oxygene}%, {self.ressources["argent"]} M, {self.nt} NT")
+
+            # Bonus température à 8% d'oxygène
+            if self.oxygene == 8:
+                print("8% O2 =>", end=" ")
+                self.augmenter_temperature(1)
