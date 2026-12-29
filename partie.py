@@ -9,9 +9,15 @@ class Partie:
     def __init__(self):
         """Initialisation de la classe Partie"""
 
-        # Cases visées pour les océans
-        self.cases_oceans = [(4, 6), (4, 8), (4, 10), (5, 11), (5, 13), (5, 15), (3, 15), (1, 13), (0, 12)]
-        
+        # Cases visées pour les océans et les forêts
+        self.cases_oceans = [
+            (4, 6), (4, 8), (4, 10), (5, 11), (5, 13), (5, 15), (3, 15), (1, 13), (0, 12)
+        ]
+        self.cases_forets = [
+            (3, 5), (3, 7), (3, 9), (3, 11), (4, 12), (4, 14), (4, 16),
+            (2, 12), (2, 14), (1, 11), (1, 9), (3, 3), (4, 2), (5, 3)
+        ]
+
         # Plateau
         with open("plateau_depart.json", "r", encoding="utf-8") as fichier:
             self.plateau = json.load(fichier)
@@ -19,7 +25,7 @@ class Partie:
         # Ressources et production
         self.nt = 14
         self.ressources = {
-            "argent": 183,
+            "argent": 131,
             "acier": 0,
             "titane": 0,
             "plante": 0,
@@ -51,17 +57,18 @@ class Partie:
             # Conversion de plantes en forêt
             while self.ressources["plante"] >= 8 and self.oxygene < 14:
                 self.ressources["plante"] -= 8
-                self.augmenter_parametre("oxygene", 1)
+                coordonnees = self.cases_forets.pop(0)
+                self.placer_tuile("foret", coordonnees)
 
                 # Bonus température à 8% d'oxygène
                 if self.oxygene == 8:
                     print("8% O2 =>", end=" ")
-                    self.augmenter_parametre("temperature", 1)
+                    self.augmenter_temperature(1)
 
             # Conversion de chaleur en température
             while self.ressources["chaleur"] >= 8 and self.temperature < 6:
                 self.ressources["chaleur"] -= 8
-                self.augmenter_parametre("temperature", 1)
+                self.augmenter_temperature(1)
 
                 # Bonus production de chaleur à -24°C et -20°C
                 if self.temperature in (-24, -20):
@@ -70,12 +77,13 @@ class Partie:
                 # Bonus océan à 0°C
                 if self.temperature == 0:
                     print("0°C =>", end=" ")
-                    self.augmenter_parametre("ocean", 1)
+                    coordonnees = self.cases_oceans.pop(0)
+                    self.placer_tuile("ocean", coordonnees)
 
             # Projet standard : Astéroïde
             while self.ressources["argent"] >= 14 and self.temperature < 6:
                 self.ressources["argent"] -= 14
-                self.augmenter_parametre("temperature", 1)
+                self.augmenter_temperature(1)
 
                 # Bonus production de chaleur à -24°C et -20°C
                 if self.temperature in (-24, -20):
@@ -84,22 +92,25 @@ class Partie:
                 # Bonus océan à 0°C
                 if self.temperature == 0:
                     print("0°C =>", end=" ")
-                    self.augmenter_parametre("ocean", 1)
+                    coordonnees = self.cases_oceans.pop(0)
+                    self.placer_tuile("ocean", coordonnees)
 
             # Projet standard : Aquifère
             while self.ressources["argent"] >= 18 and self.cases_oceans != []:
                 self.ressources["argent"] -= 18
-                self.augmenter_parametre("ocean", 1)
+                coordonnees = self.cases_oceans.pop(0)
+                self.placer_tuile("ocean", coordonnees)
 
             # Projet standard : Forêt
             while self.ressources["argent"] >= 23 and self.oxygene < 14:
                 self.ressources["argent"] -= 23
-                self.augmenter_parametre("foret", 1)
+                coordonnees = self.cases_forets.pop(0)
+                self.placer_tuile("foret", coordonnees)
 
                 # Bonus température à 8% d'oxygène
                 if self.oxygene == 8:
                     print("8% O2 =>", end=" ")
-                    self.augmenter_parametre("temperature", 1)
+                    self.augmenter_temperature(1)
 
             # Phase de production
             self.ressources["argent"] += self.nt
@@ -111,20 +122,12 @@ class Partie:
         # Bilan de la partie
         print(f"\nBilan de la partie : {self.nt} NT, {self.temperature}°C, {9 - len(self.cases_oceans)} océans, {self.oxygene}% O2")
 
-    def augmenter_parametre(self, parametre: str, nb_crans: int):
-        """Augmentation d'un des trois paramètres"""
+    def augmenter_temperature(self, nb_crans: int):
+        """Augmentation de la température"""
         for _ in range(nb_crans):
-            if parametre == "temperature":
-                self.temperature += 2
-                print(f"Température : {self.temperature}°C, {self.ressources["argent"]} M, {self.nt} NT")
-            elif parametre == "ocean":
-                coordonnees = self.cases_oceans.pop(0)
-                self.placer_tuile("OCEAN", coordonnees)
-                print(f"Océans : {9 - len(self.cases_oceans)}, {self.ressources["argent"]} M, {self.nt} NT")
-            elif parametre == "foret":
-                self.oxygene += 1
-                print(f"Oxygène : {self.oxygene}%, {self.ressources["argent"]} M, {self.nt} NT")
+            self.temperature += 2
             self.nt += 1
+            print(f"Température : {self.temperature}°C, {self.ressources["argent"]} M, {self.nt} NT")
 
     def placer_tuile(self, type_tuile: str, coordonnees: tuple[int, int]):
         """Placement d'une tuile sur le plateau"""
@@ -145,5 +148,15 @@ class Partie:
         deltas_adjacents = [(-1, -1), (-1, 1), (0, -2), (0, 2), (1, -1), (1, 1)]
         cases_adjacentes = [(i_tuile + i_delta, j_tuile + j_delta) for (i_delta, j_delta) in deltas_adjacents]
         for (i_adjacent, j_adjacent) in cases_adjacentes:
-            if 0 <= i_adjacent < 9 and 0 <= j_adjacent < 17 and self.plateau[i_adjacent][j_adjacent] == "OCEAN":
+            if 0 <= i_adjacent < 9 and 0 <= j_adjacent < 17 and self.plateau[i_adjacent][j_adjacent] == "ocean":
                 self.ressources["argent"] += 2
+
+        # Augmentation de paramètre
+        if type_tuile == "ocean":
+            self.nt += 1
+            print(f"Océans : {9 - len(self.cases_oceans)}, {self.ressources["argent"]} M, {self.nt} NT")
+        elif type_tuile == "foret":
+            if self.oxygene < 14:
+                self.oxygene += 1
+                self.nt += 1
+            print(f"Oxygène : {self.oxygene}%, {self.ressources["argent"]} M, {self.nt} NT")
